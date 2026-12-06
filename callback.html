@@ -20,7 +20,16 @@
   // Where to send people after TikTok login. Set this to the address of the app once it is deployed,
   // as a full https:// address ending with a slash. It must be a fixed address (never taken from the URL).
   var APP_URL = "";
-  if (APP_URL) {
+  var q = new URLSearchParams(window.location.search);
+  var expected = null;
+  try { expected = sessionStorage.getItem("tt_state"); sessionStorage.removeItem("tt_state"); } catch (e) {}
+  if (q.get("error")) {
+    document.getElementById("t").textContent = "Sign-in cancelled";
+    document.getElementById("m").innerHTML = 'TikTok did not authorize the sign-in. <a href="index.html">Back to Senku AI</a>';
+  } else if (!q.get("code") || !expected || q.get("state") !== expected) {
+    document.getElementById("t").textContent = "Sign-in failed";
+    document.getElementById("m").innerHTML = 'Please try again. <a href="index.html">Back to Senku AI</a>';
+  } else if (APP_URL) {
     // pass TikTok's answer (code, state, error ...) on to the app unchanged
     window.location.replace(APP_URL + window.location.search);
   } else {
